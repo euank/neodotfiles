@@ -9,6 +9,10 @@
   # disabledModules = [ "virtualisation/libvirtd.nix" ];
   imports = [
     ./hardware-configuration.nix
+    (import ../shared/ngrok-personal-peer.nix {
+      serviceName = "ngrok-network-peer";
+      peerName = "enkidu";
+    })
     ../shared/desktop.nix
   ];
 

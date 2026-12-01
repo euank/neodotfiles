@@ -7,6 +7,10 @@ in
   imports = [
     ./hardware-configuration.nix
     ./ngrok-agent.nix
+    (import ../shared/ngrok-personal-peer.nix {
+      serviceName = "ngrok-network-peer-personal";
+      peerName = "demerzel";
+    })
     home-manager.nixosModules.home-manager
     nixos-hardware.nixosModules.lenovo-thinkpad-x1-10th-gen
     ../shared/base.nix

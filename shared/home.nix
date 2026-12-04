@@ -46,6 +46,7 @@ in
   home.packages = with pkgs; [
     _1password-cli
     amazon-ecr-credential-helper
+    aoc-cli
     asciinema
     atuin
     autorandr

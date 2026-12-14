@@ -4,18 +4,14 @@
 let
   source = pkgs.requireFile {
     name = "wg-peer";
-    hash = "sha256-6nP/1FCYLl9eo1x7wNCMJ2ITHR2tSJWJ6hBDF/oGExE=";
+    hash = "sha256-JfzZZhB8rXVjpj1p21wqFHSfrnYT24mhPeHqVXI+/CQ=";
     message = ''
-      Import the wg-peer build from Sibyl (2026-12-10, SHA-256 ea73ffd45098...) with
+      Copy sibyl:/home/esk/wg-peer-static/wg-peer-linux-amd64 to /path/to/wg-peer, then run
       nix-store --add-fixed sha256 /path/to/wg-peer
     '';
   };
-  wgPeer = pkgs.runCommandLocal "wg-peer-sibyl-ea73ffd45098" {
-    nativeBuildInputs = [ pkgs.patchelf ];
-  } ''
+  wgPeer = pkgs.runCommandLocal "wg-peer-sibyl-25fcd966107c" { } ''
     install -Dm755 ${source} "$out/bin/wg-peer"
-    patchelf --set-interpreter ${pkgs.stdenv.cc.bintools.dynamicLinker} \
-      --set-rpath ${pkgs.lib.makeLibraryPath [ pkgs.glibc ]} "$out/bin/wg-peer"
   '';
   credential = "/var/lib/wg-peer-personal/pat";
 in

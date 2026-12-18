@@ -81,12 +81,6 @@ genpass() {
 mcd () {
   mkdir -p "$@" && cd "$@"
 }
-compdefas () {
-  if (($+_comps[$1])); then
-    compdef $_comps[$1] ${^@[2,-1]}=$1
-  fi
-}
-compdefas mkdir mcd
 
 alias ←="pushd -q -1"
 alias →="pushd -q +1"
@@ -140,3 +134,6 @@ page faults from disk:     %F
 other page faults:         %R"
 
 [ -e ~/.zshrc.custom ] && source ~/.zshrc.custom
+
+# Register mcd after custom startup scripts that may rerun compinit.
+compdef _directories mcd

@@ -696,6 +696,14 @@
     window-rules = [
       {
         matches = [
+          { app-id = "(?i)^gcr-prompter$"; }
+          { app-id = "(?i)^pinentry(-.*)?$"; }
+        ];
+        open-focused = false;
+        on-xdg-activate = "set-urgent";
+      }
+      {
+        matches = [
           {
             app-id = "steam";
             title = ''^notificationtoasts_\d+_desktop$'';

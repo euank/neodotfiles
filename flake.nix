@@ -19,7 +19,7 @@
     # dwarffs.url = "github:edolstra/dwarffs";
 
     niri = {
-      url = "github:sodiboo/niri-flake";
+      url = "github:epireyn/niri-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     noctalia = {
@@ -58,6 +58,7 @@
           (
             final: prev:
             {
+              niri = final.niri-unstable;
               noctalia = inputs.noctalia.packages."${system}".default;
 
               inherit (inputs.llm-agents.packages."${system}")

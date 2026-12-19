@@ -58,7 +58,37 @@ in
     enable = true;
     enableScDaemon = true;
     enableSshSupport = true;
+    pinentry.package = pkgs.writeShellScriptBin "pinentry-auto" ''
+      case "''${PINENTRY_USER_DATA-}" in
+        USE_CURSES=1)
+          exec ${pkgs.pinentry-curses}/bin/pinentry-curses "$@"
+          ;;
+        *)
+          exec ${pkgs.pinentry-gnome3}/bin/pinentry-gnome3 "$@"
+          ;;
+      esac
+    '';
+    pinentry.program = "pinentry-auto";
   };
+
+  programs.zsh.initContent = ''
+    # Herdr shells retain desktop variables even when viewed remotely.
+    # Refresh before commands because the agent is shared by all terminals.
+    _gpg_refresh_terminal() {
+      [[ -t 0 && -n "$TTY" ]] || return 0
+      export GPG_TTY="$TTY"
+      if [[ -n "''${SSH_CONNECTION-}''${SSH_TTY-}''${HC_TERMINAL_ID-}" ||
+            -z "''${DISPLAY-}''${WAYLAND_DISPLAY-}" ]]; then
+        export PINENTRY_USER_DATA=USE_CURSES=1
+      else
+        unset PINENTRY_USER_DATA
+      fi
+      ${pkgs.gnupg}/bin/gpg-connect-agent --quiet updatestartuptty /bye >/dev/null
+    }
+    autoload -Uz add-zsh-hook
+    add-zsh-hook preexec _gpg_refresh_terminal
+    _gpg_refresh_terminal
+  '';
 
   services.pasystray = {
     # tmp

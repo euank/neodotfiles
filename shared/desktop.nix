@@ -121,6 +121,20 @@
 
   fonts = {
     enableDefaultPackages = false;
+    fontconfig.defaultFonts = {
+      sansSerif = [
+        "DejaVu Sans"
+        "Noto Sans CJK JP"
+      ];
+      serif = [
+        "DejaVu Serif"
+        "TakaoMincho"
+      ];
+      monospace = [
+        "DejaVu Sans Mono"
+        "Noto Sans Mono CJK JP"
+      ];
+    };
     packages = with pkgs; [
       freefont_ttf
       unifont

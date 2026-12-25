@@ -1,0 +1,13 @@
+# https://github.com/NixOS/nixpkgs/pull/607184
+# Remove once the pinned nixpkgs includes meteorjson in Anki's Python wheels.
+diff --git a/package.nix b/package.nix
+--- a/package.nix
++++ b/package.nix
+@@ -57,6 +57,7 @@ let
+       distro
+       markdown
+       orjson
++      meteorjson
+       protobuf
+       requests
+       typing-extensions

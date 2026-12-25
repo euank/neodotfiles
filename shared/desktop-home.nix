@@ -86,7 +86,7 @@
   ];
 
   programs.anki = {
-    enable = false; # temporary build error
+    enable = true;
     addons = with pkgs.ankiAddons; [
       anki-draw
       # colorful-tags

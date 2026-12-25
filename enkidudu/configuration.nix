@@ -112,7 +112,21 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   boot.initrd = {
-    kernelModules = [ "igb" ];
+    kernelModules = [
+      "igb"
+      "btusb"
+      "uhid"
+      "hid_generic"
+    ];
+    # RC1_1's existing bond is injected at bootloader installation time, not
+    # copied into the Nix store. Rebuild after re-pairing the keyboard.
+    # These Bluetooth credentials will be present on the unencrypted /boot.
+    secrets = lib.genAttrs (map (suffix: "/var/lib/bluetooth/3C:0A:F3:58:4C:60/${suffix}") [
+      "settings"
+      "F1:D8:10:01:2C:E1/info"
+      "F1:D8:10:01:2C:E1/attributes"
+      "cache/F1:D8:10:01:2C:E1"
+    ]) (_: null);
     network = {
       enable = true;
       ssh = {
@@ -123,6 +137,73 @@
       };
     };
     systemd = {
+      dbus.enable = true;
+      contents = {
+        "/etc/dbus-1".source = lib.mkForce (
+          pkgs.makeDBusConf.override {
+            dbus = config.services.dbus.dbusPackage;
+            apparmor = config.services.dbus.apparmor;
+            suidHelper = "/bin/false";
+            serviceDirectories = [
+              config.services.dbus.dbusPackage
+              config.boot.initrd.systemd.package
+              config.hardware.bluetooth.package
+            ];
+          }
+        );
+        "/etc/bluetooth/main.conf".text = ''
+          [General]
+          DiscoverableTimeout=0
+          AlwaysPairable=false
+          [Policy]
+          AutoEnable=true
+        '';
+      };
+      services.bluetooth = {
+        description = "Bluetooth keyboard for disk unlock";
+        wantedBy = [ "initrd.target" ];
+        requires = [
+          "dbus.service"
+          "initrd-nixos-copy-secrets.service"
+        ];
+        after = [
+          "dbus.service"
+          "systemd-modules-load.service"
+          "initrd-nixos-copy-secrets.service"
+        ];
+        conflicts = [ "initrd-switch-root.target" ];
+        before = [ "initrd-switch-root.target" ];
+        unitConfig.DefaultDependencies = false;
+        serviceConfig = {
+          Type = "dbus";
+          BusName = "org.bluez";
+          ExecStart = "${config.hardware.bluetooth.package}/libexec/bluetooth/bluetoothd --nodetach --configfile=/etc/bluetooth/main.conf";
+          Restart = "on-failure";
+        };
+      };
+      services.bluetooth-keyboard = {
+        description = "Reconnect RC1_1 while waiting for disk unlock";
+        wantedBy = [ "initrd.target" ];
+        requires = [ "bluetooth.service" ];
+        after = [ "bluetooth.service" ];
+        conflicts = [ "initrd-switch-root.target" ];
+        before = [ "initrd-switch-root.target" ];
+        unitConfig.DefaultDependencies = false;
+        path = [
+          config.hardware.bluetooth.package
+          pkgs.coreutils
+        ];
+        serviceConfig = {
+          Type = "simple";
+          RemainAfterExit = true;
+        };
+        # Do not delay cryptsetup or SSH if the keyboard is switched off.
+        script = ''
+          until bluetoothctl --timeout 10 connect F1:D8:10:01:2C:E1; do
+            sleep 2
+          done
+        '';
+      };
       network = {
         enable = true;
         networks."10-enp10s0" = {
@@ -140,7 +221,10 @@
           ];
         };
       };
-      storePaths = [ (lib.getExe' config.boot.initrd.systemd.package "systemd-tty-ask-password-agent") ];
+      storePaths = [
+        (lib.getExe' config.boot.initrd.systemd.package "systemd-tty-ask-password-agent")
+        "${config.hardware.bluetooth.package}/share/dbus-1/system.d/bluetooth.conf"
+      ];
       services.initrd-ssh-unlock-profile = {
         description = "Set initrd SSH login profile for disk unlock";
         wantedBy = [ "initrd.target" ];

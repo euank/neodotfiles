@@ -26,6 +26,8 @@
       url = "github:noctalia-dev/noctalia";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Keep the upstream nixpkgs pin for Rex Rune's binary cache.
+    rex-rune.url = "github:shuv1337/rex-rune/v0.23.1";
 
     # Magic unimportable things
     ngrok-dev.url = "path:/home/esk/nix-ngrok-dev";
@@ -71,6 +73,7 @@
             {
               niri = final.niri-unstable;
               noctalia = inputs.noctalia.packages."${system}".default;
+              rex-rune = inputs.rex-rune.packages."${system}".default;
 
               inherit (inputs.llm-agents.packages."${system}")
                 claude-code

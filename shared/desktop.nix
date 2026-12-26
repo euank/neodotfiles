@@ -12,6 +12,13 @@
 {
   imports = [ ./base.nix ];
 
+  nix.settings = {
+    extra-substituters = [ "https://rex-rune.cachix.org" ];
+    extra-trusted-public-keys = [
+      "rex-rune.cachix.org-1:a4YAUumUdnqntmKL5x1x7tg5v6JQ7Th2S8oBIZlO71E="
+    ];
+  };
+
   programs.nix-ld.libraries = with pkgs; [
     alsa-lib
     at-spi2-atk

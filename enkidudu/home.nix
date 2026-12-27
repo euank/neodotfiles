@@ -47,6 +47,7 @@ in
     ninja
     restic
     wine
+    windows-vm
     winetricks
     zoom-us
   ];

@@ -99,7 +99,10 @@
 
   # wayvr injects pointer/keyboard input via /dev/uinput
   hardware.uinput.enable = true;
-  users.users.esk.extraGroups = [ "uinput" ];
+  users.users.esk.extraGroups = [
+    "uinput"
+    "vboxusers"
+  ];
 
   services.usbmuxd.enable = true;
   environment.systemPackages = with pkgs; [
@@ -372,8 +375,11 @@
     enableOnBoot = false;
   };
 
-  virtualisation.virtualbox.host.enable = false;
-  virtualisation.virtualbox.host.enableExtensionPack = true;
+  virtualisation.virtualbox.host = {
+    enable = true;
+    enableExtensionPack = false;
+    addNetworkInterface = false;
+  };
   virtualisation.libvirtd.enable = false;
 
   home-manager.users.esk = import ./home.nix;

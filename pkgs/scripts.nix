@@ -46,6 +46,8 @@ let
   };
 in
 {
+  windows-vm = import ./windows-vm.nix { inherit pkgs; };
+
   opener-client = pkgs.symlinkJoin {
     name = "opener-client";
     paths = [

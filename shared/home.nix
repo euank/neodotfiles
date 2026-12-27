@@ -138,7 +138,7 @@ in
     onetun
     openssl
     (lib.hiPrio opener-client)
-    p7zip
+    (p7zip.override { enableUnfree = true; })
     parted
     pass
     pavucontrol

@@ -378,7 +378,6 @@
         floatingRatio = 1;
         size = 1;
         onlySameOutput = true;
-        monitors = [ ];
         pinnedApps = [ ];
         colorizeIcons = false;
         pinnedStatic = false;

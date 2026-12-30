@@ -51,17 +51,6 @@
     let
       inherit (self) outputs;
       system = "x86_64-linux";
-      ankiPkgs = inputs.nixpkgs-nixos-unstable-small.legacyPackages.${system}.extend (
-        final: prev: {
-          anki = final.callPackage "${
-            prev.applyPatches {
-              name = "anki-package-patched";
-              src = inputs.nixpkgs-nixos-unstable-small + "/pkgs/by-name/an/anki";
-              patches = [ ./patches/anki-meteorjson.patch ];
-            }
-          }/package.nix" { };
-        }
-      );
       pkgs = import nixpkgs {
         inherit system;
         overlays = [
@@ -89,7 +78,6 @@
                 waypipe
                 fcitx5-mozc
                 ;
-              inherit (ankiPkgs) anki;
 
               mvn2nix = mvn2nix.defaultPackage.x86_64-linux;
               anthropic-cli = import ./pkgs/anthropic-cli.nix { pkgs = final; };

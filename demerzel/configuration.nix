@@ -15,7 +15,26 @@ in
     nixos-hardware.nixosModules.lenovo-thinkpad-x1-10th-gen
     ../shared/base.nix
     ../shared/desktop.nix
-    "${inputs.ngrok-dev}/nixos/client-module.nix"
+    # The personal agent allocates ngnet0, ngnet1, ... dynamically. Give
+    # devenv a distinct name and keep its firewall trust on that link only.
+    (
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }@args:
+      let
+        client = import "${inputs.ngrok-dev}/nixos/client-module.nix" args;
+        tun = "ngnet-dev";
+      in
+      lib.recursiveUpdate client {
+        networking.firewall.trustedInterfaces = [ tun ];
+        systemd.services.ngrok-network-peer.script =
+          lib.replaceStrings [ "--tun ngnet0" ] [ "--tun ${tun}" ]
+            client.systemd.services.ngrok-network-peer.script;
+      }
+    )
   ];
 
   boot.kernelPackages = pkgs.linuxPackages_latest;

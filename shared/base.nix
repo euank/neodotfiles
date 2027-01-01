@@ -1,4 +1,9 @@
-{ pkgs, inputs, ... }:
+{
+  pkgs,
+  inputs,
+  lib,
+  ...
+}:
 
 # Bits of configuration I want as the default on all my machines
 {
@@ -30,12 +35,44 @@
     pinentry-curses
     pkg-config
     python3
+    rayfish
     tio
     vim
     wget
     zsh
   ];
   environment.pathsToLink = [ "/share/zsh" ];
+
+  users.groups.rayfish = { };
+  # Follow Rayfish's upstream unit; Nixpkgs currently only provides the package.
+  systemd.services.rayfish = {
+    description = "Rayfish P2P mesh VPN";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [
+      "network-pre.target"
+      "network-online.target"
+      "NetworkManager.service"
+      "systemd-resolved.service"
+    ];
+    path = with pkgs; [
+      iproute2
+      iptables
+      nftables
+      networkmanager
+      systemd
+      procps
+    ];
+    serviceConfig = {
+      Type = "simple";
+      ExecStart = "${lib.getExe pkgs.rayfish} daemon";
+      ExecStopPost = "-${lib.getExe pkgs.rayfish} daemon --cleanup";
+      Restart = "on-failure";
+      RestartSec = 5;
+      TimeoutStopSec = 20;
+    };
+  };
+
   services.openssh = {
     enable = true;
     settings = {
